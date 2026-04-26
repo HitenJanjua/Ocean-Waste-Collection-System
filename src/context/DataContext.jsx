@@ -34,13 +34,15 @@ export const DataProvider = ({ children }) => {
                 // Determine headers optionally based on auth (GET routes are currently public/protected based on previous setup, wait, we made them Protected)
                 const headers = user ? { Authorization: `Bearer ${user.token}` } : {};
 
+                const API_URL = import.meta.env.PROD ? '' : (import.meta.env.VITE_API_URL || 'http://localhost:5001');
+
                 const [unitsRes, missionsRes, zonesRes, debrisRes, logsRes, facilitiesRes] = await Promise.all([
-                    fetch('http://localhost:5001/api/collection-units', { headers }),
-                    fetch('http://localhost:5001/api/missions', { headers }),
-                    fetch('http://localhost:5001/api/zones', { headers }),
-                    fetch('http://localhost:5001/api/debris-batches', { headers }),
-                    fetch('http://localhost:5001/api/maintenance-logs', { headers }),
-                    fetch('http://localhost:5001/api/recycling-facilities', { headers })
+                    fetch(`${API_URL}/api/collection-units`, { headers }),
+                    fetch(`${API_URL}/api/missions`, { headers }),
+                    fetch(`${API_URL}/api/zones`, { headers }),
+                    fetch(`${API_URL}/api/debris-batches`, { headers }),
+                    fetch(`${API_URL}/api/maintenance-logs`, { headers }),
+                    fetch(`${API_URL}/api/recycling-facilities`, { headers })
                 ]);
 
                 // If the user isn't logged in, and endpoints are protected, they might return 401. 
