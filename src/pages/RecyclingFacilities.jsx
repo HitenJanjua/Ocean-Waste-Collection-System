@@ -3,6 +3,8 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
 
+import { useAuth } from '../context/AuthContext';
+
 const columns = [
     { key: 'facility_id', label: 'Facility ID' },
     { key: 'name', label: 'Name' },
@@ -12,6 +14,8 @@ const columns = [
 
 export default function RecyclingFacilities() {
     const { recyclingFacilities: data } = useData();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
 
@@ -23,7 +27,9 @@ export default function RecyclingFacilities() {
                         <h1 className="text-3xl md:text-4xl font-serif mb-2">Recycling Facilities</h1>
                         <p className="text-body">Partner recycling centers processing collected ocean waste.</p>
                     </div>
-                    <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">+ Add Facility</button>
+                    {isAdmin && (
+                        <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">+ Add Facility</button>
+                    )}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-white rounded-xl border border-border p-4 shadow-sm">

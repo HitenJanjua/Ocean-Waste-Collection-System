@@ -3,6 +3,8 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
 
+import { useAuth } from '../context/AuthContext';
+
 const columns = [
     { key: 'log_id', label: 'Log ID' },
     { key: 'service_date', label: 'Service Date' },
@@ -13,6 +15,8 @@ const columns = [
 
 export default function MaintenanceLogs() {
     const { maintenanceLogs: data } = useData();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
     const uniqueTechs = new Set(data.map(l => l.technician_id)).size;
@@ -25,7 +29,9 @@ export default function MaintenanceLogs() {
                         <h1 className="text-3xl md:text-4xl font-serif mb-2">Maintenance Logs</h1>
                         <p className="text-body">Service records and issue tracking for collection units.</p>
                     </div>
-                    <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">+ Add Log</button>
+                    {isAdmin && (
+                        <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">+ Add Log</button>
+                    )}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-white rounded-xl border border-border p-4 shadow-sm">

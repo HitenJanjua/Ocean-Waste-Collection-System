@@ -3,6 +3,8 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
 
+import { useAuth } from '../context/AuthContext';
+
 function StatusBadge({ status }) {
     const colors = { Completed: 'badge-success', 'In Progress': 'badge-warning', Scheduled: 'badge-info' };
     return <span className={`badge ${colors[status] || 'badge-neutral'}`}>{status}</span>;
@@ -18,6 +20,8 @@ const columns = [
 
 export default function Missions() {
     const { missions: data } = useData();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
 
@@ -29,9 +33,11 @@ export default function Missions() {
                         <h1 className="text-3xl md:text-4xl font-serif mb-2">Missions</h1>
                         <p className="text-body">Scheduled and tracked cleanup operations targeting specific ocean zones.</p>
                     </div>
-                    <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
-                        + New Mission
-                    </button>
+                    {isAdmin && (
+                        <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
+                            + New Mission
+                        </button>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">

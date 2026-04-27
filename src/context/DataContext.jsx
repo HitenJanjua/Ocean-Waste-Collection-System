@@ -65,6 +65,42 @@ export const DataProvider = ({ children }) => {
         fetchAllData();
     }, [user]);
 
+    const reportWaste = async (batchData) => {
+        const API_URL = import.meta.env.PROD ? '' : (import.meta.env.VITE_API_URL || 'http://localhost:5001');
+        const headers = { 'Content-Type': 'application/json' };
+        if (user) headers.Authorization = `Bearer ${user.token}`;
+        
+        const res = await fetch(`${API_URL}/api/debris-batches/report`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(batchData)
+        });
+        if (res.ok) {
+            const newBatch = await res.json();
+            setDebrisBatches(prev => [...prev, newBatch]);
+            return { success: true };
+        }
+        return { success: false, message: 'Failed to submit report' };
+    };
+
+    const updateBatchStatus = async (id, status) => {
+        const API_URL = import.meta.env.PROD ? '' : (import.meta.env.VITE_API_URL || 'http://localhost:5001');
+        const headers = { 'Content-Type': 'application/json' };
+        if (user) headers.Authorization = `Bearer ${user.token}`;
+        
+        const res = await fetch(`${API_URL}/api/debris-batches/${id}/status`, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({ approval_status: status })
+        });
+        if (res.ok) {
+            const updatedBatch = await res.json();
+            setDebrisBatches(prev => prev.map(b => b._id === id ? updatedBatch : b));
+            return { success: true };
+        }
+        return { success: false, message: 'Failed to update status' };
+    };
+
     const dashboardStats = {
         totalDebrisCollected: debrisBatches.reduce((acc, curr) => acc + (curr.weight_kg || 0), 0),
         activeMissions: missions.filter(m => m.status === 'In Progress').length,
@@ -83,7 +119,9 @@ export const DataProvider = ({ children }) => {
         recyclingFacilities,
         plasticCategories,
         dashboardStats,
-        loading
+        loading,
+        reportWaste,
+        updateBatchStatus
     };
 
     return (

@@ -3,6 +3,8 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
 
+import { useAuth } from '../context/AuthContext';
+
 function StatusBadge({ status }) {
     const colors = { Active: 'badge-success', Maintenance: 'badge-warning', Inactive: 'badge-neutral' };
     return <span className={`badge ${colors[status] || 'badge-neutral'}`}>{status}</span>;
@@ -18,6 +20,8 @@ const columns = [
 
 export default function CollectionUnits() {
     const { collectionUnits: data } = useData();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
 
@@ -29,9 +33,11 @@ export default function CollectionUnits() {
                         <h1 className="text-3xl md:text-4xl font-serif mb-2">Collection Units</h1>
                         <p className="text-body">Autonomous drones and vessels deployed across the world's oceans.</p>
                     </div>
-                    <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
-                        + Add Unit
-                    </button>
+                    {isAdmin && (
+                        <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
+                            + Add Unit
+                        </button>
+                    )}
                 </div>
 
                 {/* Summary Cards */}

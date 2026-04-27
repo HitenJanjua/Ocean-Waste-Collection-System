@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import HeroSection from '../components/HeroSection';
 import FeatureCard from '../components/FeatureCard';
 import StatsSection from '../components/StatsSection';
+import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
-    const { collectionUnits, missions, zones, debrisBatches, plasticCategories, maintenanceLogs, recyclingFacilities } = useData();
+    const { collectionUnits, missions, zones, debrisBatches, plasticCategories, maintenanceLogs, recyclingFacilities, reportWaste } = useData();
     const features = [
     {
         title: 'Collection Units',
@@ -87,6 +90,38 @@ export default function Home() {
 
 
 
+    const { user } = useAuth();
+    const [modalOpen, setModalOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [weight, setWeight] = useState('');
+    const [gps, setGps] = useState('');
+    const [category, setCategory] = useState(plasticCategories[0]?.category_code || '');
+    const [facility, setFacility] = useState('Pending Assignment');
+
+    const handleSubmitReport = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        const batchData = {
+            batch_id: `DB-${Date.now().toString().slice(-4)}`,
+            collection_timestamp: new Date().toISOString(),
+            weight_kg: Number(weight),
+            gps_coordinates: gps,
+            plastic_category: category,
+            facility: facility
+        };
+
+        const res = await reportWaste(batchData);
+        if (res.success) {
+            setModalOpen(false);
+            setWeight('');
+            setGps('');
+            alert("Report submitted successfully! Waiting for admin approval.");
+        } else {
+            alert(res.message);
+        }
+        setIsSubmitting(false);
+    };
+
     return (
         <div>
             <HeroSection />
@@ -114,12 +149,46 @@ export default function Home() {
                     <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-3xl p-10 md:p-14 border border-blue-100">
                         <h2 className="text-3xl md:text-4xl font-serif mb-4">Ready to explore the data?</h2>
                         <p className="text-body mb-8 max-w-xl mx-auto">Head to the dashboard to view real-time metrics, manage missions, and track debris collection progress.</p>
-                        <a href="/dashboard" className="btn-pill btn-primary no-underline">
-                            Open Dashboard →
-                        </a>
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <a href="/dashboard" className="btn-pill btn-primary no-underline">
+                                Open Dashboard →
+                            </a>
+                            {user ? (
+                                <button onClick={() => setModalOpen(true)} className="btn-pill btn-outline bg-white no-underline">
+                                    Report Waste
+                                </button>
+                            ) : (
+                                <a href="/login" className="btn-pill btn-outline bg-white no-underline">
+                                    Login to Report Waste
+                                </a>
+                            )}
+                        </div>
                     </div>
                 </div>
             </section>
+
+            <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Report Debris Batch">
+                <form className="space-y-4" onSubmit={handleSubmitReport}>
+                    <div>
+                        <label className="block text-sm font-medium text-heading mb-1 text-left">Weight (kg)</label>
+                        <input type="number" step="0.1" required value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" placeholder="45.0" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-heading mb-1 text-left">GPS Coordinates</label>
+                        <input type="text" required value={gps} onChange={(e) => setGps(e.target.value)} className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" placeholder="35.0°N, 140.0°W" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-heading mb-1 text-left">Plastic Category</label>
+                        <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                            {plasticCategories.map((c) => <option key={c.category_code} value={c.category_code}>{c.category_code} — {c.name}</option>)}
+                        </select>
+                    </div>
+                    <div className="flex gap-3 pt-2">
+                        <button type="submit" disabled={isSubmitting} className="btn-pill btn-primary btn-sm">{isSubmitting ? 'Submitting...' : 'Submit Report'}</button>
+                        <button type="button" onClick={() => setModalOpen(false)} className="btn-pill btn-outline btn-sm">Cancel</button>
+                    </div>
+                </form>
+            </Modal>
         </div>
     );
 }

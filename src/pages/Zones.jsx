@@ -3,6 +3,8 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { useData } from '../context/DataContext';
 
+import { useAuth } from '../context/AuthContext';
+
 function DensityBadge({ level }) {
     const colors = { Critical: 'badge-danger', High: 'badge-warning', Moderate: 'badge-info', Low: 'badge-success' };
     return <span className={`badge ${colors[level] || 'badge-neutral'}`}>{level}</span>;
@@ -17,6 +19,8 @@ const columns = [
 
 export default function Zones() {
     const { zones: data } = useData();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
 
@@ -28,9 +32,11 @@ export default function Zones() {
                         <h1 className="text-3xl md:text-4xl font-serif mb-2">Zones</h1>
                         <p className="text-body">Geographically defined ocean regions with pollution density monitoring.</p>
                     </div>
-                    <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
-                        + Add Zone
-                    </button>
+                    {isAdmin && (
+                        <button onClick={() => { setSelected(null); setModalOpen(true); }} className="btn-pill btn-primary btn-sm">
+                            + Add Zone
+                        </button>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
